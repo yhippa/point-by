@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIR HPDE Novice Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base: #0f0f11;
+      --bg-surface: #16161b;
+      --bg-card: #1e1e26;
+      --bg-card-hover: #26262f;
+      --accent-red: #e63946;
+      --accent-orange: #ff6b35;
+      --accent-yellow: #ffd60a;
+      --accent-green: #2dc653;
+      --text-primary: #f0f0f5;
+      --text-secondary: #9090a8;
+      --text-muted: #55555f;
+      --border: #2a2a36;
+      --border-hover: #3e3e4e;
+      --sidebar-width: 240px;
+      --header-height: 64px;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.3s ease, min-width 0.3s ease;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      color: white;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .logo-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .logo-sub {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+    }
+
+    .event-badge {
+      margin: 16px 12px;
+      padding: 10px 12px;
+      background: rgba(230, 57, 70, 0.1);
+      border: 1px solid rgba(230, 57, 70, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .event-date {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent-red);
+      white-space: nowrap;
+    }
+
+    .event-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+    .nav-item.active { background: rgba(230, 57, 70, 0.15); color: var(--accent-red); }
+    .nav-item.active .nav-icon { color: var(--accent-red); }
+
+    .nav-icon {
+      font-size: 1.1rem;
+      min-width: 20px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-icon svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .novice-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(255, 214, 10, 0.15);
+      border: 1px solid rgba(255, 214, 10, 0.4);
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-yellow);
+      text-transform: uppercase;
+    }
+
+    /* ── MAIN CONTENT ── */
+    #content {
+      flex: 1;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 32px 36px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .panel.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    /* Panel scrollbar */
+    .panel::-webkit-scrollbar { width: 6px; }
+    .panel::-webkit-scrollbar-track { background: transparent; }
+    .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── SHARED COMPONENTS ── */
+    .panel-header { margin-bottom: 28px; }
+
+    .panel-header h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .panel-header p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .card:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+
+    /* ── SCHEDULE PANEL ── */
+    .run-group-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .run-group-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      border-top: 3px solid transparent;
+    }
+
+    .run-group-card.novice { border-top-color: var(--accent-yellow); }
+    .run-group-card.intermediate { border-top-color: var(--accent-orange); }
+    .run-group-card.advanced { border-top-color: var(--accent-red); }
+
+    .rg-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .rg-label.novice { color: var(--accent-yellow); }
+    .rg-label.intermediate { color: var(--accent-orange); }
+    .rg-label.advanced { color: var(--accent-red); }
+
+    .rg-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .rg-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .rg-sessions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .session-pip {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    .session-pip.novice { background: rgba(255, 214, 10, 0.15); color: var(--accent-yellow); }
+    .session-pip.intermediate { background: rgba(255, 107, 53, 0.15); color: var(--accent-orange); }
+    .session-pip.advanced { background: rgba(230, 57, 70, 0.15); color: var(--accent-red); }
+
+    .schedule-section h3 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .schedule-list { display: flex; flex-direction: column; gap: 3px; }
+
+    .schedule-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 16px;
+      border-left: 3px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 0 8px 8px 0;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .schedule-item.now {
+      background: var(--bg-card-hover);
+      border-left-color: var(--accent-red) !important;
+    }
+
+    .schedule-item.now::before {
+      content: 'NOW';
+      position: absolute;
+      right: 12px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-red);
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    .schedule-item.type-novice { border-left-color: var(--accent-yellow); }
+    .schedule-item.type-required { border-left-color: var(--accent-red); }
+    .schedule-item.type-break { border-left-color: var(--text-muted); }
+    .schedule-item.type-intermediate { border-left-color: var(--accent-orange); }
+    .schedule-item.type-advanced { border-left-color: var(--accent-red); }
+
+    .sched-time {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 52px;
+    }
+
+    .sched-event { font-size: 0.875rem; color: var(--text-primary); flex: 1; }
+    .sched-duration { font-size: 0.75rem; color: var(--text-muted); }
+
+    .sched-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .sched-badge.novice { background: rgba(255,214,10,0.15); color: var(--accent-yellow); }
+    .sched-badge.required { background: rgba(230,57,70,0.15); color: var(--accent-red); }
+
+    /* ── TRACK MAP PANEL ── */
+    #panel-trackmap { padding: 24px 28px; }
+
+    .trackmap-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      height: calc(100vh - 120px);
+    }
+
+    .track-svg-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #track-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .corner-marker { cursor: pointer; }
+    .corner-marker circle { transition: r 0.15s, filter 0.15s; }
+    .corner-marker:hover circle { filter: brightness(1.5); }
+    .corner-marker.selected circle { filter: brightness(1.6); }
+
+    .track-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 12px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .corner-info-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .corner-info-panel::-webkit-scrollbar { width: 4px; }
+    .corner-info-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .corner-info-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-align: center;
+      gap: 12px;
+    }
+
+    .corner-info-placeholder svg { opacity: 0.3; }
+
+    .corner-detail h3 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .corner-type-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      background: rgba(230, 57, 70, 0.15);
+      border: 1px solid rgba(230, 57, 70, 0.3);
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent-red);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .corner-detail p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .tip-box {
+      background: rgba(255, 107, 53, 0.08);
+      border: 1px solid rgba(255, 107, 53, 0.25);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 6px;
+    }
+
+    .tip-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-orange);
+      margin-bottom: 6px;
+    }
+
+    .tip-box p {
+      font-size: 0.83rem;
+      color: var(--text-primary);
+      margin-bottom: 0;
+    }
+
+    .speed-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .speed-label { font-size: 0.72rem; color: var(--text-muted); }
+    .speed-dots { display: flex; gap: 4px; }
+    .speed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+    .speed-dot.active { background: var(--accent-orange); }
+
+    /* ── RULES PANEL ── */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .rules-section { display: flex; flex-direction: column; gap: 12px; }
+
+    .rules-section-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      cursor: pointer;
+      gap: 12px;
+      transition: background 0.15s;
+    }
+
+    .accordion-header:hover { background: var(--bg-card-hover); }
+
+    .accordion-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .accordion-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      font-size: 0.75rem;
+    }
+
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .accordion-item.open .accordion-body { max-height: 400px; }
+
+    .accordion-content {
+      padding: 0 16px 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* Flag cards */
+    .flags-full { grid-column: 1 / -1; }
+
+    .flags-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .flag-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .flag-swatch {
+      width: 32px;
+      height: 24px;
+      min-width: 32px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .flag-swatch.checkered {
+      background-image: repeating-conic-gradient(#fff 0% 25%, #111 0% 50%);
+      background-size: 10px 10px;
+    }
+
+    .flag-swatch.black { background: #111; }
+    .flag-swatch.blue-diagonal {
+      background: linear-gradient(135deg, #2196f3 50%, #ffd60a 50%);
+    }
+
+    .flag-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .flag-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5; }
+
+    /* ── CHECKLIST PANEL ── */
+    .checklist-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 20px;
+    }
+
+    .progress-section { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .progress-meta span:first-child { color: var(--text-secondary); }
+    .progress-meta #progress-label { color: var(--accent-orange); font-weight: 600; }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-orange));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .btn-ghost {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-ghost:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+    .checklist-categories { display: flex; flex-direction: column; gap: 20px; }
+
+    .checklist-category-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .checklist-items { display: flex; flex-direction: column; gap: 4px; }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .checklist-item:hover { background: var(--bg-card-hover); }
+    .checklist-item.item-checked { opacity: 0.6; }
+
+    .checklist-item input[type="checkbox"] { display: none; }
+
+    .custom-check {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border: 2px solid var(--border-hover);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+      margin-top: 1px;
+    }
+
+    .checklist-item.item-checked .custom-check {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .check-mark {
+      color: white;
+      font-size: 11px;
+      display: none;
+    }
+
+    .checklist-item.item-checked .check-mark { display: block; }
+
+    .item-text { flex: 1; }
+
+    .item-label {
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      line-height: 1.4;
+      transition: color 0.15s;
+    }
+
+    .checklist-item.item-checked .item-label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .critical-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      background: rgba(230, 57, 70, 0.12);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    /* ── AI COACH PANEL ── */
+    #panel-coach { padding: 0; display: flex; flex-direction: column; }
+
+    .coach-top {
+      padding: 24px 32px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .chat-window {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .chat-window::-webkit-scrollbar { width: 5px; }
+    .chat-window::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .message { display: flex; max-width: 72%; }
+    .message.user { align-self: flex-end; }
+    .message.assistant { align-self: flex-start; }
+
+    .message-bubble {
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .message.user .message-bubble {
+      background: linear-gradient(135deg, var(--accent-red), #c0303c);
+      color: white;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .message.assistant .message-bubble {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 18px 4px;
+    }
+
+    .typing-indicator .message-bubble {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 16px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: typing-bounce 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing-bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .chat-input-area {
+      padding: 12px 32px 24px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .quick-questions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-btn {
+      padding: 6px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+      background: rgba(230, 57, 70, 0.08);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-text-input {
+      flex: 1;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .chat-text-input:focus { border-color: var(--accent-red); }
+    .chat-text-input::placeholder { color: var(--text-muted); }
+
+    .send-btn {
+      padding: 10px 20px;
+      background: var(--accent-red);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .send-btn:hover { background: #d02e3a; }
+    .send-btn:active { transform: scale(0.97); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      #sidebar {
+        width: 68px;
+        min-width: 68px;
+      }
+      .logo-text, .event-badge, .nav-label, .sidebar-footer { display: none; }
+      .nav-item { justify-content: center; padding: 12px; }
+    }
+
+    @media (max-width: 700px) {
+      .run-group-cards { grid-template-columns: 1fr; }
+      .rules-grid { grid-template-columns: 1fr; }
+      .trackmap-layout { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">VIR</div>
+    <div class="logo-text">
+      <span class="logo-title">HPDE</span>
+      <span class="logo-sub">Novice Portal</span>
+    </div>
+  </div>
+
+  <div class="event-badge">
+    <div class="event-date">MAR 15, 2026</div>
+    <div class="event-name">Spring Track Day</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-item active" data-panel="schedule" onclick="navigate('schedule')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5C3.9 3 3 3.9 3 5v14a2 2 0 002 2h14a2 2 0 002-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+      </span>
+      <span class="nav-label">Schedule</span>
+    </div>
+    <div class="nav-item" data-panel="trackmap" onclick="navigate('trackmap')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+      </span>
+      <span class="nav-label">Track Map</span>
+    </div>
+    <div class="nav-item" data-panel="rules" onclick="navigate('rules')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg>
+      </span>
+      <span class="nav-label">Rules &amp; Flags</span>
+    </div>
+    <div class="nav-item" data-panel="checklist" onclick="navigate('checklist')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </span>
+      <span class="nav-label">Car Prep</span>
+    </div>
+    <div class="nav-item" data-panel="coach" onclick="navigate('coach')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+      </span>
+      <span class="nav-label">AI Coach</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="novice-badge">Novice Group</div>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ── -->
+<main id="content">
+
+  <!-- SCHEDULE PANEL -->
+  <section id="panel-schedule" class="panel active">
+    <div class="panel-header">
+      <h1>Track Schedule</h1>
+      <p>Virginia International Raceway — Full Course &nbsp;·&nbsp; 3.27 mi / 17 turns</p>
+    </div>
+
+    <div class="run-group-cards">
+      <div class="run-group-card novice">
+        <div class="rg-label novice">Novice</div>
+        <div class="rg-title">Group A — Yellow</div>
+        <div class="rg-desc">Instructor required in all sessions. No passing without a clear point-by signal.</div>
+        <div class="rg-sessions" id="novice-sessions"></div>
+      </div>
+      <div class="run-group-card intermediate">
+        <div class="rg-label intermediate">Intermediate</div>
+        <div class="rg-title">Group B — Orange</div>
+        <div class="rg-desc">No instructor required. Passing in designated zones only. Point-by still recommended.</div>
+        <div class="rg-sessions" id="int-sessions"></div>
+      </div>
+      <div class="run-group-card advanced">
+        <div class="rg-label advanced">Advanced</div>
+        <div class="rg-title">Group C — Red</div>
+        <div class="rg-desc">Open passing. Experienced drivers. Fastest run group on track.</div>
+        <div class="rg-sessions" id="adv-sessions"></div>
+      </div>
+    </div>
+
+    <div class="schedule-section">
+      <h3>Full Day Schedule</h3>
+      <div class="schedule-list" id="schedule-list"></div>
+    </div>
+  </section>
+
+  <!-- TRACK MAP PANEL -->
+  <section id="panel-trackmap" class="panel">
+    <div class="panel-header" style="margin-bottom:16px">
+      <h1>Track Map</h1>
+      <p>Virginia International Raceway — Click a corner for novice tips</p>
+    </div>
+    <div class="trackmap-layout">
+      <div class="track-svg-wrapper">
+        <svg id="track-svg" viewBox="0 0 860 580" xmlns="http://www.w3.org/2000/svg">
+          <!-- Track surface -->
+          <path d="
+            M 120,240
+            L 320,240
+            C 340,240 360,230 380,215
+            C 420,185 450,165 490,155
+            C 540,143 590,148 630,165
+            C 665,180 690,200 710,225
+            C 730,250 740,278 738,308
+            C 736,338 722,365 702,385
+            C 680,407 652,420 622,428
+            C 595,435 568,433 545,425
+            C 515,414 500,395 485,375
+            C 468,353 455,335 435,322
+            C 418,311 398,308 380,312
+            C 358,317 340,332 328,352
+            C 315,374 308,400 300,422
+            C 292,444 280,462 264,474
+            C 246,487 224,492 202,490
+            C 178,487 158,475 143,457
+            C 126,437 118,411 116,386
+            C 113,358 118,328 126,302
+            C 133,278 142,258 120,240 Z
+          " fill="#252530" stroke="none"/>
+
+          <!-- Outer boundary -->
+          <path d="
+            M 110,240
+            L 320,240
+            C 345,240 368,228 390,210
+            C 430,178 462,156 505,145
+            C 556,132 610,138 652,158
+            C 690,176 718,200 738,230
+            C 760,262 770,298 768,334
+            C 766,370 752,404 728,430
+            C 702,458 668,474 632,482
+            C 598,490 564,486 534,474
+            C 500,460 480,436 462,410
+            C 445,386 430,362 408,344
+            C 388,328 362,322 338,328
+            C 312,335 292,354 276,378
+            C 260,402 250,430 238,454
+            C 226,476 210,494 190,504
+            C 168,515 142,518 118,510
+            C 92,501 72,482 58,458
+            C 43,432 36,400 36,370
+            C 36,338 44,306 56,278
+            C 68,250 84,226 110,240 Z
+          " fill="none" stroke="#3a3a48" stroke-width="2"/>
+
+          <!-- Inner boundary (creates track width) -->
+          <path d="
+            M 130,240
+            L 318,240
+            C 335,240 352,232 370,218
+            C 408,192 440,174 478,164
+            C 524,152 572,157 610,174
+            C 642,188 664,208 682,232
+            C 700,256 708,284 706,314
+            C 704,342 692,368 672,388
+            C 650,410 620,422 590,428
+            C 562,433 536,430 514,420
+            C 486,408 472,386 458,366
+            C 440,342 426,320 404,306
+            C 385,294 360,290 338,296
+            C 314,303 296,320 282,342
+            C 268,366 260,394 250,418
+            C 240,442 226,462 208,474
+            C 190,487 168,492 148,488
+            C 128,483 112,470 100,452
+            C 87,432 82,408 82,384
+            C 82,356 90,328 102,304
+            C 113,282 126,264 130,240 Z
+          " fill="none" stroke="#3a3a48" stroke-width="2"/>
+
+          <!-- Track surface inner fill -->
+          <path d="
+            M 130,240
+            L 318,240
+            C 335,240 352,232 370,218
+            C 408,192 440,174 478,164
+            C 524,152 572,157 610,174
+            C 642,188 664,208 682,232
+            C 700,256 708,284 706,314
+            C 704,342 692,368 672,388
+            C 650,410 620,422 590,428
+            C 562,433 536,430 514,420
+            C 486,408 472,386 458,366
+            C 440,342 426,320 404,306
+            C 385,294 360,290 338,296
+            C 314,303 296,320 282,342
+            C 268,366 260,394 250,418
+            C 240,442 226,462 208,474
+            C 190,487 168,492 148,488
+            C 128,483 112,470 100,452
+            C 87,432 82,408 82,384
+            C 82,356 90,328 102,304
+            C 113,282 126,264 130,240 Z
+          " fill="#1e1e28" stroke="none"/>
+
+          <!-- Start/Finish line -->
+          <line x1="120" y1="233" x2="130" y2="233" stroke="white" stroke-width="2.5"/>
+          <line x1="120" y1="238" x2="130" y2="238" stroke="#333" stroke-width="2.5"/>
+          <line x1="120" y1="243" x2="130" y2="243" stroke="white" stroke-width="2.5"/>
+          <text x="121" y="228" font-size="7" fill="#888" font-family="Rajdhani,sans-serif" letter-spacing="0.05em">S/F</text>
+
+          <!-- Direction arrow -->
+          <polygon points="175,237 165,232 165,242" fill="#ff6b35" opacity="0.8"/>
+
+          <!-- Corner markers -->
+          <!-- T1 Oak Tree -->
+          <g class="corner-marker" data-corner="1" onclick="showCornerInfo(1)">
+            <circle cx="408" cy="158" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="408" y="163" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">1</text>
+          </g>
+          <!-- T2 Roller Coaster -->
+          <g class="corner-marker" data-corner="2" onclick="showCornerInfo(2)">
+            <circle cx="580" cy="152" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="580" y="157" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">2</text>
+          </g>
+          <!-- T3 -->
+          <g class="corner-marker" data-corner="3" onclick="showCornerInfo(3)">
+            <circle cx="690" cy="215" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="690" y="220" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">3</text>
+          </g>
+          <!-- T4 -->
+          <g class="corner-marker" data-corner="4" onclick="showCornerInfo(4)">
+            <circle cx="730" cy="312" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="730" y="317" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">4</text>
+          </g>
+          <!-- T5 South Bend -->
+          <g class="corner-marker" data-corner="5" onclick="showCornerInfo(5)">
+            <circle cx="650" cy="436" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="650" y="441" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">5</text>
+          </g>
+          <!-- T6 Hog Pen -->
+          <g class="corner-marker" data-corner="6" onclick="showCornerInfo(6)">
+            <circle cx="520" cy="432" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="520" y="437" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">6</text>
+          </g>
+          <!-- T7 -->
+          <g class="corner-marker" data-corner="7" onclick="showCornerInfo(7)">
+            <circle cx="410" cy="315" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="410" y="320" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">7</text>
+          </g>
+          <!-- T8 Esses -->
+          <g class="corner-marker" data-corner="8" onclick="showCornerInfo(8)">
+            <circle cx="308" cy="348" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="308" y="353" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">8</text>
+          </g>
+          <!-- T9 NASCAR Bend -->
+          <g class="corner-marker" data-corner="9" onclick="showCornerInfo(9)">
+            <circle cx="220" cy="466" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="220" y="471" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Rajdhani,sans-serif">9</text>
+          </g>
+          <!-- T10 Final chicane -->
+          <g class="corner-marker" data-corner="10" onclick="showCornerInfo(10)">
+            <circle cx="98" cy="386" r="14" fill="#e63946" stroke="#ff6b35" stroke-width="1.5" opacity="0.9"/>
+            <text x="98" y="391" text-anchor="middle" fill="white" font-size="9" font-weight="700" font-family="Rajdhani,sans-serif">10</text>
+          </g>
+
+          <!-- Labels -->
+          <text x="215" y="232" font-size="8" fill="#666" font-family="Rajdhani,sans-serif" letter-spacing="0.08em">START / FINISH STRAIGHT</text>
+          <text x="620" y="310" font-size="8" fill="#666" font-family="Rajdhani,sans-serif" letter-spacing="0.04em">BACK STRAIGHT</text>
+
+          <!-- VIR label in center -->
+          <text x="390" y="390" text-anchor="middle" font-size="22" fill="#2a2a36" font-family="Rajdhani,sans-serif" font-weight="700" letter-spacing="0.15em">VIR</text>
+          <text x="390" y="410" text-anchor="middle" font-size="9" fill="#2a2a36" font-family="Rajdhani,sans-serif" letter-spacing="0.08em">FULL COURSE</text>
+        </svg>
+
+        <div class="track-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#e63946"></div><span>Corner marker</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div><span>Direction</span></div>
+        </div>
+      </div>
+
+      <div class="corner-info-panel" id="corner-info-panel">
+        <div class="corner-info-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="var(--text-muted)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <p style="font-size:0.85rem">Click a corner on the map for novice tips and driving notes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULES PANEL -->
+  <section id="panel-rules" class="panel">
+    <div class="panel-header">
+      <h1>Rules &amp; Flags</h1>
+      <p>HPDE passing rules, flag meanings, and novice etiquette</p>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rules-section">
+        <div class="rules-section-title">Passing Rules</div>
+        <div id="passing-accordion"></div>
+      </div>
+
+      <div class="rules-section">
+        <div class="rules-section-title">Track Etiquette</div>
+        <div id="etiquette-accordion"></div>
+      </div>
+
+      <div class="rules-section flags-full">
+        <div class="rules-section-title">Flag Meanings</div>
+        <div class="flags-grid" id="flags-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST PANEL -->
+  <section id="panel-checklist" class="panel">
+    <div class="panel-header">
+      <h1>Car Prep Checklist</h1>
+      <p>Complete before every track event — required items must pass tech inspection</p>
+    </div>
+
+    <div class="checklist-header-row">
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span>Pre-event checklist</span>
+          <span id="progress-label">0 / 0 complete</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <button class="btn-ghost" onclick="resetChecklist()">Reset All</button>
+    </div>
+
+    <div class="checklist-categories" id="checklist-container"></div>
+  </section>
+
+  <!-- AI COACH PANEL -->
+  <section id="panel-coach" class="panel">
+    <div class="coach-top">
+      <div class="panel-header" style="margin-bottom:0">
+        <h1>AI Coach</h1>
+        <p>Ask anything about HPDE rules, VIR corners, driving techniques, or car prep</p>
+      </div>
+    </div>
+
+    <div class="chat-window" id="chat-window">
+      <div class="message assistant">
+        <div class="message-bubble">Welcome to the VIR HPDE AI Coach! 🏁 I can help with track rules, flag meanings, corner tips, and novice driving techniques. What would you like to know?</div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="quick-questions">
+        <button class="quick-btn" onclick="sendMessage('What are the passing rules for novices?')">Passing Rules</button>
+        <button class="quick-btn" onclick="sendMessage('What do the flags mean?')">Flag Meanings</button>
+        <button class="quick-btn" onclick="sendMessage('Tell me about the VIR track layout')">VIR Layout</button>
+        <button class="quick-btn" onclick="sendMessage('What should I do if I spin?')">If I Spin</button>
+        <button class="quick-btn" onclick="sendMessage('What are tire pressure tips for track days?')">Tire Pressure</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="chat-input" class="chat-text-input" placeholder="Ask your coach anything…"
+               onkeydown="if(event.key==='Enter')sendMessage()">
+        <button onclick="sendMessage()" class="send-btn">Send</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function navigate(panelId) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('panel-' + panelId);
+  target.classList.add('active');
+  document.querySelector('[data-panel="' + panelId + '"]').classList.add('active');
+}
+
+// ─── SCHEDULE DATA ─────────────────────────────────────────────────────────────
+const SCHEDULE = [
+  { time: '07:00', end: '07:30', event: "Registration & Tech Inspection", type: 'admin', duration: '30 min' },
+  { time: '07:30', end: '08:00', event: "Driver's Meeting — ALL GROUPS MANDATORY", type: 'required', duration: '30 min' },
+  { time: '08:00', end: '08:20', event: "Novice Track Walk", type: 'novice', duration: '20 min' },
+  { time: '08:30', end: '08:50', event: "Novice Session 1", type: 'novice', duration: '20 min' },
+  { time: '09:00', end: '09:20', event: "Intermediate Session 1", type: 'intermediate', duration: '20 min' },
+  { time: '09:30', end: '09:50', event: "Advanced Session 1", type: 'advanced', duration: '20 min' },
+  { time: '10:00', end: '10:20', event: "Novice Session 2", type: 'novice', duration: '20 min' },
+  { time: '10:30', end: '10:50', event: "Intermediate Session 2", type: 'intermediate', duration: '20 min' },
+  { time: '11:00', end: '11:20', event: "Advanced Session 2", type: 'advanced', duration: '20 min' },
+  { time: '11:30', end: '11:50', event: "Novice Session 3", type: 'novice', duration: '20 min' },
+  { time: '12:00', end: '13:00', event: "Lunch Break", type: 'break', duration: '60 min' },
+  { time: '13:00', end: '13:20', event: "Intermediate Session 3", type: 'intermediate', duration: '20 min' },
+  { time: '13:30', end: '13:50', event: "Advanced Session 3", type: 'advanced', duration: '20 min' },
+  { time: '14:00', end: '14:20', event: "Novice Session 4", type: 'novice', duration: '20 min' },
+  { time: '14:30', end: '14:50', event: "Intermediate Session 4", type: 'intermediate', duration: '20 min' },
+  { time: '15:00', end: '15:20', event: "Advanced Session 4", type: 'advanced', duration: '20 min' },
+  { time: '15:30', end: '15:50', event: "Novice Session 5", type: 'novice', duration: '20 min' },
+  { time: '16:00', end: '16:20', event: "Intermediate Session 5", type: 'intermediate', duration: '20 min' },
+  { time: '16:30', end: '16:50', event: "Advanced Session 5", type: 'advanced', duration: '20 min' },
+  { time: '17:00', end: '17:30', event: "End of Day / Debrief", type: 'admin', duration: '30 min' },
+];
+
+function timeToMinutes(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function renderSchedule() {
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+
+  // Session pips
+  const noviceSessions = SCHEDULE.filter(s => s.type === 'novice');
+  const intSessions = SCHEDULE.filter(s => s.type === 'intermediate');
+  const advSessions = SCHEDULE.filter(s => s.type === 'advanced');
+
+  document.getElementById('novice-sessions').innerHTML =
+    noviceSessions.map(s => `<div class="session-pip novice">${s.time}</div>`).join('');
+  document.getElementById('int-sessions').innerHTML =
+    intSessions.map(s => `<div class="session-pip intermediate">${s.time}</div>`).join('');
+  document.getElementById('adv-sessions').innerHTML =
+    advSessions.map(s => `<div class="session-pip advanced">${s.time}</div>`).join('');
+
+  // Schedule list
+  const list = document.getElementById('schedule-list');
+  list.innerHTML = SCHEDULE.map(item => {
+    const startMin = timeToMinutes(item.time);
+    const endMin = timeToMinutes(item.end);
+    const isNow = nowMin >= startMin && nowMin < endMin;
+
+    let badge = '';
+    if (item.type === 'novice') badge = '<span class="sched-badge novice">Novice</span>';
+    if (item.type === 'required') badge = '<span class="sched-badge required">Required</span>';
+
+    return `
+      <div class="schedule-item type-${item.type}${isNow ? ' now' : ''}">
+        <span class="sched-time">${item.time}</span>
+        <span class="sched-event">${item.event}</span>
+        ${badge}
+        <span class="sched-duration">${item.duration}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+renderSchedule();
+setInterval(renderSchedule, 60000);
+
+// ─── CORNER DATA ───────────────────────────────────────────────────────────────
+const CORNERS = {
+  1: {
+    name: "Turn 1 — Oak Tree",
+    type: "Fast Right-Hander",
+    description: "The first corner after the start/finish straight. Taken at relatively high speed. Oak Tree is a sweeping right-hander with limited run-off on the inside. Many drivers are surprised by how fast it is.",
+    tip: "Brake early on your first sessions — the 3-board is a safe reference. The track is slightly downhill here. Aim for a late apex to maximize your exit onto the back straight.",
+    speed: 4
+  },
+  2: {
+    name: "Turn 2 — Roller Coaster Entry",
+    type: "Medium Left",
+    description: "Entry to the famous Roller Coaster section. The track crests and drops significantly mid-corner — the car becomes light and unsettled. This is mentally challenging for novices.",
+    tip: "Trust the car. The track falls away but your line stays consistent. Look through to Turn 3. Resist the urge to lift — smooth inputs are key here.",
+    speed: 3
+  },
+  3: {
+    name: "Turn 3 — Roller Coaster Exit",
+    type: "Right, Downhill",
+    description: "The exit of the Roller Coaster complex. You are now significantly lower than where you entered. The car is loaded on its outside tires as the track flattens out.",
+    tip: "Wait for the track to flatten before applying full throttle. The car will feel more stable once past the crest. Look for the road to flatten, then accelerate.",
+    speed: 3
+  },
+  4: {
+    name: "Turn 4 — Back Straight Kink",
+    type: "Sweeping Right",
+    description: "A high-speed kink on the back straight. Most experienced drivers take this flat or near-flat, but for novices it requires a lift or light brake.",
+    tip: "Do not attempt to take this flat in your first sessions. A light lift and smooth steering input is the safe approach. As your comfort grows you can carry more speed.",
+    speed: 4
+  },
+  5: {
+    name: "Turn 5 — South Bend",
+    type: "Sweeping Left",
+    description: "A long, sweeping left-hander at the far end of the circuit. The track curves for a significant distance. Getting the line right here sets up the infield section.",
+    tip: "Trail the brakes gently into the entry. Look all the way through the corner — it goes on longer than it appears. A smooth, patient entry gives you the best exit.",
+    speed: 3
+  },
+  6: {
+    name: "Turns 6/7 — Hog Pen",
+    type: "Tight Chicane Complex",
+    description: "The infamous Hog Pen is a tight, technical chicane in the infield. Multiple direction changes in quick succession. Slow in, fast out mentality applies strongly here.",
+    tip: "This is NOT a corner to be brave in. Brake early, get the car turned, and focus on a clean exit. Running wide here puts you onto the grass. Your instructor will guide you through.",
+    speed: 2
+  },
+  7: {
+    name: "Turn 7 — Esses Entry",
+    type: "Medium Right",
+    description: "Entry to the Esses section. A medium-speed right-hander that links the infield complex to the return straight section. Rhythm is important through here.",
+    tip: "Position the car to the outside of the entry, apex mid-corner, and track out fully. Getting this corner right makes the Esses much smoother.",
+    speed: 3
+  },
+  8: {
+    name: "Turn 8 — The Esses",
+    type: "Left-Right S",
+    description: "A classic S-curve that challenges balance and car placement. The two corners are linked — your exit from the left determines your entry to the right (and vice versa).",
+    tip: "Drive each part of the S separately as a novice. Do not rush to link them. One smooth corner at a time builds confidence. Linked esses come with experience.",
+    speed: 3
+  },
+  9: {
+    name: "Turn 9 — NASCAR Bend",
+    type: "Long Sweeping Right",
+    description: "A long, wide, sweeping right-hander that brings you back toward the start/finish straight. Often compared to the banked turns of NASCAR ovals — hence the name.",
+    tip: "Enter wide from the left, apex the center of the corner, and track out fully right. This corner can be taken at significant speed. Smooth steering and progressive throttle are key.",
+    speed: 4
+  },
+  10: {
+    name: "Turn 10 — Roller Coaster Return",
+    type: "Left, Uphill",
+    description: "The final corner before the start/finish straight. An uphill left-hander that transitions onto the main straight. A good exit here earns you speed all the way to Turn 1.",
+    tip: "Focus on getting on throttle early for the straight. Apex early-mid, then let the car track out as you apply throttle. The uphill gradient helps the car grip on exit.",
+    speed: 3
+  }
+};
+
+function showCornerInfo(num) {
+  const c = CORNERS[num];
+  if (!c) return;
+
+  // Update highlighted corner
+  document.querySelectorAll('.corner-marker circle').forEach(el => {
+    el.setAttribute('fill', '#e63946');
+    el.setAttribute('stroke', '#ff6b35');
+  });
+  document.querySelectorAll('.corner-marker').forEach(el => el.classList.remove('selected'));
+  const selected = document.querySelector(`.corner-marker[data-corner="${num}"]`);
+  if (selected) {
+    selected.querySelector('circle').setAttribute('fill', '#ff6b35');
+    selected.querySelector('circle').setAttribute('stroke', '#ffd60a');
+    selected.classList.add('selected');
+  }
+
+  const speedDots = Array.from({length: 5}, (_, i) =>
+    `<div class="speed-dot${i < c.speed ? ' active' : ''}"></div>`
+  ).join('');
+
+  document.getElementById('corner-info-panel').innerHTML = `
+    <div class="corner-detail">
+      <h3>${c.name}</h3>
+      <div class="corner-type-badge">${c.type}</div>
+      <p>${c.description}</p>
+      <div class="tip-box">
+        <span class="tip-label">Novice Tip</span>
+        <p>${c.tip}</p>
+      </div>
+      <div class="speed-indicator">
+        <span class="speed-label">Speed Rating</span>
+        <div class="speed-dots">${speedDots}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── RULES DATA ────────────────────────────────────────────────────────────────
+const PASSING_RULES = [
+  {
+    title: "The Cardinal Rule: Point-By Only",
+    content: "As a Novice, you NEVER pass another car without receiving a clear point-by signal from the driver ahead. They signal by pointing left or right to indicate which side to pass on. Never assume you have permission — wait for an unambiguous signal."
+  },
+  {
+    title: "Where Passing Is Permitted",
+    content: "Passing is only permitted on designated straight sections. At VIR, the main start/finish straight and the back straight are typical passing zones. Passing in a corner — at any speed — is strictly prohibited in the Novice group."
+  },
+  {
+    title: "Giving a Point-By",
+    content: "If a faster car is behind you, it is your responsibility to give a point-by at a safe, straight section. Point clearly and definitively to the left or right. Do not delay — give the signal promptly and hold your line as they pass."
+  },
+  {
+    title: "Hold Your Line When Being Passed",
+    content: "When another driver is passing you, hold your line and maintain consistent speed. Do not slow dramatically or move to give more room. Predictability is safety. The passing driver is responsible for completing the pass safely."
+  }
+];
+
+const ETIQUETTE_RULES = [
+  {
+    title: "Pit Lane Speed & Awareness",
+    content: "Always observe pit lane speed limits (typically 35 mph at VIR). Pit lane is statistically the most dangerous area at track events — crew, children, and pedestrians are present. Treat it like a school zone."
+  },
+  {
+    title: "Mirror Discipline",
+    content: "Check your mirrors at the end of every straight before braking. Know where cars behind you are at all times. Experienced drivers behind you are anticipating your trajectory — be predictable."
+  },
+  {
+    title: "Cool-Down Lap Protocol",
+    content: "After the checkered flag, complete a full cool-down lap at moderate pace. Do not stop on track. Brake pedal pumping during the cool-down helps dissipate brake heat and avoids warping rotors."
+  },
+  {
+    title: "If You Spin or Go Off Track",
+    content: "Both feet in (clutch and brake), stay calm, let the car come to rest, check mirrors and wait for a safe gap before rejoining. Do not rejoin immediately — this is a common cause of incidents. Waive to corner workers to indicate you are OK."
+  }
+];
+
+const FLAGS = [
+  { name: "Green Flag", color: "#00c853", desc: "Session is live. Track is clear. Go drive." },
+  { name: "Yellow — Waving", color: "#ffd60a", desc: "DANGER ahead. Slow down significantly. No passing. Be prepared to stop." },
+  { name: "Yellow — Static", color: "#ffd60a", desc: "Caution. Hazard nearby but not immediately in path. Lift and be alert." },
+  { name: "Red Flag", color: "#e63946", desc: "STOP IMMEDIATELY. Pull right, stay in car with helmet on. Await instruction." },
+  { name: "Blue / Yellow Diagonal", color: 'blue-diagonal', desc: "Faster car close behind. Hold line. Give point-by at first opportunity." },
+  { name: "Black — Solid", color: "#111", desc: "You are called to the pits. Return immediately. A car number will be displayed.", isBlack: true },
+  { name: "Black — Rolled", color: "#111", desc: "You are being watched. Correct your behavior. A solid black follows.", isBlack: true },
+  { name: "White Flag", color: "#f0f0f5", desc: "One lap remaining in the session. Begin planning your return to pit lane." },
+  { name: "Checkered Flag", color: "checkered", desc: "Session complete. Maintain safe speed. Proceed directly to pit entry." },
+];
+
+function renderRules() {
+  // Passing accordion
+  document.getElementById('passing-accordion').innerHTML =
+    PASSING_RULES.map((item, i) => buildAccordion(item, 'pass-' + i)).join('');
+
+  // Etiquette accordion
+  document.getElementById('etiquette-accordion').innerHTML =
+    ETIQUETTE_RULES.map((item, i) => buildAccordion(item, 'etq-' + i)).join('');
+
+  // Flags grid
+  document.getElementById('flags-grid').innerHTML = FLAGS.map(f => {
+    let swatchClass = 'flag-swatch';
+    let swatchStyle = '';
+    if (f.color === 'checkered') swatchClass += ' checkered';
+    else if (f.color === 'blue-diagonal') swatchClass += ' blue-diagonal';
+    else if (f.isBlack) swatchClass += ' black';
+    else swatchStyle = `background:${f.color};`;
+
+    return `
+      <div class="flag-card">
+        <div class="${swatchClass}" style="${swatchStyle}"></div>
+        <div>
+          <div class="flag-name">${f.name}</div>
+          <div class="flag-desc">${f.desc}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function buildAccordion(item, id) {
+  return `
+    <div class="accordion-item" id="acc-${id}">
+      <div class="accordion-header" onclick="toggleAccordion('acc-${id}')">
+        <span class="accordion-title">${item.title}</span>
+        <span class="accordion-chevron">▼</span>
+      </div>
+      <div class="accordion-body">
+        <div class="accordion-content">${item.content}</div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleAccordion(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+renderRules();
+
+// ─── CHECKLIST DATA ────────────────────────────────────────────────────────────
+const CHECKLIST = [
+  {
+    category: "Fluids",
+    items: [
+      { id: 'fl-oil', label: 'Engine oil level full', critical: true },
+      { id: 'fl-coolant', label: 'Coolant level full (no water-wetter additives without approval)', critical: true },
+      { id: 'fl-brake', label: 'Brake fluid full — not dark brown/black (change if discolored)', critical: true },
+      { id: 'fl-washer', label: 'Windshield washer fluid REMOVED (no water on track — track rule)', critical: true },
+      { id: 'fl-ps', label: 'Power steering fluid level checked' },
+    ]
+  },
+  {
+    category: "Brakes",
+    items: [
+      { id: 'br-pads', label: 'Brake pads have at least 4mm of material remaining', critical: true },
+      { id: 'br-rotors', label: 'Rotors inspected — no deep cracks or grooves', critical: true },
+      { id: 'br-lines', label: 'Brake lines show no cracks, leaks, or chafing' },
+      { id: 'br-pedal', label: 'Pedal feels firm, not spongy (no air in lines)' },
+    ]
+  },
+  {
+    category: "Tires & Wheels",
+    items: [
+      { id: 'ti-pressure', label: 'Tire pressures set slightly higher than street (heat increases pressure)' },
+      { id: 'ti-condition', label: 'Tires have adequate tread — no sidewall damage or bubbles', critical: true },
+      { id: 'ti-lugnuts', label: 'Lug nuts torqued to spec', critical: true },
+    ]
+  },
+  {
+    category: "Interior & Safety",
+    items: [
+      { id: 'in-mats', label: 'Floor mats REMOVED or firmly pinned (cannot interfere with pedals)', critical: true },
+      { id: 'in-loose', label: 'All loose items removed from interior and trunk', critical: true },
+      { id: 'in-helmet', label: 'Helmet meets minimum SA2015 or M2015 Snell rating', critical: true },
+      { id: 'in-seatbelt', label: 'Stock seatbelt working properly and latches securely' },
+      { id: 'in-extinguisher', label: 'Fire extinguisher mounted securely (highly recommended)' },
+    ]
+  },
+  {
+    category: "Exterior",
+    items: [
+      { id: 'ex-mirrors', label: 'Mirrors properly adjusted and secure' },
+      { id: 'ex-tape', label: 'Headlights and taillights taped per event rules' },
+      { id: 'ex-hood', label: 'Hood opens and latches securely — no play or bounce' },
+      { id: 'ex-numbers', label: 'Car numbers displayed per event instructions' },
+    ]
+  }
+];
+
+const CHECKLIST_KEY = 'hpde-checklist-v1';
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+
+function saveSaved(data) {
+  localStorage.setItem(CHECKLIST_KEY, JSON.stringify(data));
+}
+
+function toggleChecklistItem(itemId) {
+  const saved = loadSaved();
+  saved[itemId] = !saved[itemId];
+  saveSaved(saved);
+  renderChecklist();
+}
+
+function resetChecklist() {
+  if (confirm('Reset all checklist items?')) {
+    localStorage.removeItem(CHECKLIST_KEY);
+    renderChecklist();
+  }
+}
+
+function renderChecklist() {
+  const saved = loadSaved();
+  const total = CHECKLIST.reduce((s, cat) => s + cat.items.length, 0);
+  const done = Object.values(saved).filter(Boolean).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${done} / ${total} complete (${pct}%)`;
+
+  document.getElementById('checklist-container').innerHTML = CHECKLIST.map(cat => `
+    <div class="checklist-category">
+      <div class="checklist-category-title">${cat.category}</div>
+      <div class="checklist-items">
+        ${cat.items.map(item => {
+          const checked = !!saved[item.id];
+          return `
+            <label class="checklist-item${checked ? ' item-checked' : ''}" onclick="toggleChecklistItem('${item.id}')">
+              <input type="checkbox" ${checked ? 'checked' : ''}>
+              <div class="custom-check"><span class="check-mark">✓</span></div>
+              <div class="item-text">
+                <div class="item-label">${item.label}</div>
+                ${item.critical ? '<span class="critical-tag">Required for Tech Inspection</span>' : ''}
+              </div>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+renderChecklist();
+
+// ─── AI COACH ─────────────────────────────────────────────────────────────────
+const QA_PAIRS = [
+  {
+    triggers: ['passing', 'pass', 'point by', 'point-by', 'overtake', 'overtaking'],
+    response: "In the Novice group, you can ONLY pass after receiving a clear point-by signal from the driver ahead — they point left or right to show which side to use. Never assume permission. Passing in corners is strictly forbidden. Always wait for a straight, and give clear point-bys yourself when faster cars are behind you."
+  },
+  {
+    triggers: ['yellow flag', 'yellow', 'caution flag', 'waving yellow'],
+    response: "A waving yellow flag means there is a hazard ahead — slow down significantly, no passing is allowed, and be prepared to stop. A static (non-waving) yellow means the hazard has passed but remain cautious. Always lift off the throttle when you see any yellow flag."
+  },
+  {
+    triggers: ['red flag', 'red', 'red means'],
+    response: "Red flag means STOP IMMEDIATELY. Slow down safely and pull to the right side of the track — not in a runoff area. Stay in the car with your helmet on until corner workers signal it is safe. Drive slowly to pit lane if directed."
+  },
+  {
+    triggers: ['blue flag', 'blue', 'diagonal', 'faster car behind'],
+    response: "A blue flag with a yellow diagonal stripe means a significantly faster car is close behind you. Hold your line and maintain consistent speed. Give a clear point-by at the earliest safe straight. You are not required to slow down — just be predictable and give the signal promptly."
+  },
+  {
+    triggers: ['black flag', 'black', 'called in', 'pit in'],
+    response: "A solid black flag (with your car number shown) means you must return to the pits immediately. Acknowledge by waving, maintain safe speed, and proceed directly to pit entry. Reasons include: mechanical issue visible to workers, dangerous driving behavior, or a rules violation."
+  },
+  {
+    triggers: ['flags', 'flag meanings', 'flag colors', 'what do flags mean', 'all flags'],
+    response: "Key flags: 🟢 Green = go, 🟡 Yellow waving = danger/slow/no pass, 🔴 Red = stop immediately and pull right, 🔵/🟡 Blue-Yellow diagonal = faster car behind, 🔲 Black solid = pit immediately, ⬜ White = one lap left, 🏁 Checkered = session over. See the Rules & Flags section for full details."
+  },
+  {
+    triggers: ['brake', 'braking', 'brake point', 'where do i brake', 'when do i brake', 'braking point'],
+    response: "Brake in a straight line before the corner, release progressively as you turn in, and be fully off the brake by the apex. For Turn 1 (Oak Tree), the 3-board (300 feet) is a safe reference for your first sessions. Never trail brake as a novice — braking while turning can cause snap oversteer."
+  },
+  {
+    triggers: ['apex', 'line', 'racing line', 'track out', 'turn in', 'corner entry'],
+    response: "The basic line: drive to the outside of the entry, turn in toward the apex (the inside mid-point of the corner), and let the car track out to the outside on exit. For novices, aim for a late apex — it keeps the car stable and opens up the exit. Consistency beats aggression."
+  },
+  {
+    triggers: ['tire pressure', 'tire', 'tyre', 'pressure', 'psi'],
+    response: "Start your tire pressures 2-4 PSI higher than street settings. Track driving generates significant heat which raises pressure. After your first session, check pressures when hot — target 35-38 PSI hot for most street tires. Never bleed pressure when hot — wait for cool-down first."
+  },
+  {
+    triggers: ['oversteer', 'understeer', 'spin', 'spinning', 'lost control', 'if i spin', 'what if i spin'],
+    response: "If the rear steps out (oversteer): steer into the slide and be smooth with all inputs. If the front pushes wide (understeer): ease off throttle and wait for grip to return. If a spin is inevitable: both feet in (clutch + brake), keep steering straight, aim for the runoff area. Runoff areas exist for a reason — use them."
+  },
+  {
+    triggers: ['instructor', 'in-car instructor', 'ride along', 'my instructor'],
+    response: "Your in-car instructor is mandatory for Novice group. They are experienced coaches there to guide — not judge — you. Listen carefully: they feel the car and catch habits before they become dangerous. They recommend advancement to Intermediate when they're confident you're ready. Ask them questions between sessions."
+  },
+  {
+    triggers: ['vir', 'virginia international raceway', 'track layout', 'track map', 'circuit'],
+    response: "VIR Full Course is 3.27 miles with 17 turns. Highlights: Turn 1 (Oak Tree) demands precise braking. Turns 2-3 (Roller Coaster) have significant elevation change. Turns 6-7 (Hog Pen) is a tight infield chicane — go slow here. Turn 9 (NASCAR Bend) is a long sweeper. Click our Track Map section for corner-by-corner tips!"
+  },
+  {
+    triggers: ['fuel', 'gas', 'fill up', 'how much fuel', 'fuel level'],
+    response: "Arrive with a full tank. Track sessions are 20 minutes but you may do 4-6 sessions in a day. Street cars typically use 1-3 gallons per session. Don't let fuel drop below 1/4 tank — fuel starvation under high-G cornering can cause fuel cutoffs or engine damage."
+  },
+  {
+    triggers: ['car prep', 'preparation', 'tech inspection', 'tech', 'what do i need', 'requirements'],
+    response: "Tech inspection requirements: proper Snell-rated helmet (SA2015+ or M2015+), floor mats removed or secured, all loose items out of car and trunk, brake pads with adequate thickness, brake fluid not contaminated, no coolant or oil leaks, and windshield washer fluid removed. Check our Car Prep Checklist for everything."
+  },
+  {
+    triggers: ['cool down', 'cool-down', 'after session', 'checkered', 'end of session'],
+    response: "After the checkered flag: complete a full cool-down lap at moderate speed. Do NOT stop on track. Pump the brakes lightly during the cool-down to help dissipate brake heat — this prevents rotor warping. Report any issues (unusual sounds, smells, handling) to your instructor immediately."
+  },
+  {
+    triggers: ['hello', 'hi', 'hey', 'help', 'start', 'beginner', 'new', 'first time', 'nervous'],
+    response: "Welcome to VIR! Every experienced driver was a nervous novice once — you're doing the right thing by being here and asking questions. Today's goal is to learn, not to be fast. Focus on smooth inputs, consistent lines, and listening to your instructor. Ask me about: passing rules, flag meanings, the VIR layout, braking techniques, or car prep."
+  }
+];
+
+function findResponse(input) {
+  const lower = input.toLowerCase().trim();
+  let bestScore = 0;
+  let bestResponse = null;
+
+  for (const qa of QA_PAIRS) {
+    let score = 0;
+    for (const trigger of qa.triggers) {
+      if (lower.includes(trigger)) {
+        score += trigger.length;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestResponse = qa.response;
+    }
+  }
+
+  if (bestResponse && bestScore > 0) return bestResponse;
+
+  return "I don't have a specific answer for that, but your in-car instructor is the best resource for event-specific questions. For general topics, try asking about: passing rules, flag meanings, the VIR track layout, braking technique, tire pressure, car prep requirements, or what to do if you spin.";
+}
+
+let typingId = 0;
+
+function appendMessage(role, text) {
+  const win = document.getElementById('chat-window');
+  const div = document.createElement('div');
+  div.className = 'message ' + role;
+  div.innerHTML = `<div class="message-bubble">${text}</div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const win = document.getElementById('chat-window');
+  const div = document.createElement('div');
+  div.className = 'message assistant typing-indicator';
+  div.id = 'typing-' + (++typingId);
+  div.innerHTML = `<div class="message-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+  return div.id;
+}
+
+function sendMessage(text) {
+  const input = document.getElementById('chat-input');
+  const msg = text || input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  appendMessage('user', msg);
+
+  const tid = showTyping();
+  const delay = 800 + Math.random() * 900;
+
+  setTimeout(() => {
+    const el = document.getElementById(tid);
+    if (el) el.remove();
+    appendMessage('assistant', findResponse(msg));
+  }, delay);
+}
+</script>
+</body>
+</html>
